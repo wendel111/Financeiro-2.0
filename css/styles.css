@@ -1,0 +1,532 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
+
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+
+    --background: #f1f5f9;
+    --surface: #ffffff;
+
+    --text-primary: #0f172a;
+    --text-secondary: #64748b;
+
+    --border: #e2e8f0;
+    --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    --shadow-hover: 0 16px 35px rgba(15, 23, 42, 0.12);
+
+    --radius: 18px;
+}
+
+[data-theme="dark"] {
+    --background: #0f172a;
+    --surface: #1e293b;
+
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+
+    --border: #334155;
+
+    --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    --shadow-hover: 0 16px 35px rgba(0, 0, 0, 0.45);
+}
+
+body {
+    font-family: "Inter", Arial, sans-serif;
+    background:
+        radial-gradient(circle at top left, rgba(99, 102, 241, 0.12), transparent 30%),
+        var(--background);
+    color: var(--text-primary);
+    padding: 32px;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+header h1 {
+    font-size: 2.3rem;
+    font-weight: 800;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.card,
+.form-section,
+.transactions,
+.chart-section,
+.goals-section,
+.backup-section {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.card {
+    padding: 24px;
+    transition: 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.card h3 {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin-bottom: 10px;
+}
+
+.card p {
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.form-section,
+.transactions,
+.chart-section,
+.goals-section,
+.backup-section {
+    padding: 28px;
+    margin-bottom: 28px;
+}
+
+h2 {
+    margin-bottom: 18px;
+    font-size: 1.35rem;
+}
+
+form {
+    display: grid;
+    gap: 16px;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 1rem;
+    transition: 0.2s ease;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
+}
+
+button {
+    border: none;
+    border-radius: 14px;
+    padding: 13px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+button:hover {
+    transform: translateY(-1px);
+}
+
+#submit-button,
+.filter-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+#submit-button:hover,
+.filter-btn.active:hover {
+    background: var(--primary-hover);
+}
+
+#cancel-button {
+    background: #e2e8f0;
+    color: var(--text-primary);
+}
+
+#cancel-button:hover {
+    background: #cbd5e1;
+}
+
+.form-actions,
+.filters,
+.month-filter {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filters {
+    margin: 20px 0;
+}
+
+.filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+
+.filter-btn:hover {
+    background: #f8fafc;
+}
+
+.month-filter {
+    margin-bottom: 20px;
+}
+
+.month-filter label {
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.month-filter input {
+    max-width: 190px;
+}
+
+#transaction-list,
+#goal-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#transaction-list li,
+#goal-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    transition: 0.2s ease;
+}
+
+#transaction-list li:hover,
+#goal-list li:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+
+.income-item {
+    border-left: 6px solid var(--success) !important;
+}
+
+.expense-item {
+    border-left: 6px solid var(--danger) !important;
+}
+
+#transaction-list strong,
+#goal-list strong {
+    font-size: 1rem;
+}
+
+#transaction-list small,
+#goal-list small {
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.edit-btn,
+.delete-btn {
+    padding: 10px 13px;
+    border-radius: 12px;
+    margin-left: 6px;
+}
+
+.edit-btn {
+    background: rgba(245, 158, 11, 0.14);
+    color: var(--warning);
+}
+
+.edit-btn:hover {
+    background: rgba(245, 158, 11, 0.24);
+}
+
+.delete-btn {
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--danger);
+}
+
+.delete-btn:hover {
+    background: rgba(239, 68, 68, 0.24);
+}
+
+.chart-section canvas {
+    max-height: 320px;
+}
+
+.backup-section button {
+    margin-right: 10px;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 16px;
+    }
+
+    header h1 {
+        font-size: 1.9rem;
+    }
+
+    .form-section,
+    .transactions,
+    .chart-section,
+    .goals-section,
+    .backup-section {
+        padding: 20px;
+    }
+
+    #transaction-list li,
+    #goal-list li {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .form-actions,
+    .filters,
+    .month-filter {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .month-filter input {
+        max-width: 100%;
+    }
+
+    button {
+        width: 100%;
+    }
+}
+
+#theme-toggle {
+
+    margin-top: 15px;
+
+    background: var(--primary);
+
+    color: white;
+
+    width: auto;
+
+    padding: 10px 18px;
+}
+
+#theme-toggle:hover {
+
+    background: var(--primary-hover);
+}
+
+.card,
+.form-section,
+.transactions,
+.chart-section,
+.goals-section,
+.backup-section {
+    background: var(--surface);
+    color: var(--text-primary);
+}
+
+.card h3,
+.card p,
+.chart-section h2,
+.form-section h2,
+.transactions h2,
+.goals-section h2,
+.backup-section h2 {
+    color: var(--text-primary);
+}
+
+input,
+select {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border);
+}
+
+.filter-btn {
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+}
+
+#transaction-list li,
+#goal-list li {
+    background: var(--surface);
+    color: var(--text-primary);
+}
+
+canvas {
+    background: var(--surface);
+}
+
+.backup-section {
+    background: var(--surface);
+    padding: 30px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 30px;
+}
+
+.backup-section button {
+    margin-right: 10px;
+}
+
+.goal-content {
+    flex: 1;
+    display: grid;
+    gap: 8px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 10px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+.progress-ok {
+    background: var(--success);
+}
+
+.progress-danger {
+    background: var(--danger);
+}
+.monthly-report {
+    margin: 20px 0;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    display: grid;
+    gap: 8px;
+}
+
+.monthly-report h3 {
+    margin-bottom: 8px;
+}
+
+.monthly-report p {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-secondary);
+}
+
+.monthly-report strong {
+    color: var(--text-primary);
+}
+
+.search-box {
+    margin: 20px 0;
+}
+
+.search-box input {
+    width: 100%;
+}
+
+.sort-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.sort-box label {
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.sort-box select {
+    max-width: 220px;
+}
+
+.danger-button {
+    background: var(--danger);
+    color: white;
+}
+
+.danger-button:hover {
+    background: #dc2626;
+}
+
+.installment-box {
+    display: grid;
+    gap: 10px;
+}
+
+.installment-box label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-weight: 700;
+}
+
+.installment-box input[type="checkbox"] {
+    width: auto;
+}
+
+.installment-tag {
+    display: inline-block;
+    margin: 6px 0;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.14);
+    color: var(--primary);
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.paid-btn {
+    background: rgba(34, 197, 94, 0.14);
+    color: var(--success);
+    margin-left: 6px;
+}
+
+.paid-item {
+    opacity: 0.7;
+}
+
+.paid-item strong {
+    text-decoration: line-through;
+}
