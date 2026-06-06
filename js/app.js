@@ -180,7 +180,8 @@ function handleSubmit(event) {
             date,
             installment: false,
             installmentNumber: null,
-            installmentTotal: null
+            installmentTotal: null,
+            paid: type === "receita"
         };
 
         updateTransaction(transaction);
