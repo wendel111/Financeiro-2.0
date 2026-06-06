@@ -258,7 +258,8 @@ function createInstallments({
             installmentNumber: i,
             installmentTotal: installmentCount,
             installmentGroupId,
-            paid: false
+            paid: false,
+            paid: type === "receita"
             
         });
         
