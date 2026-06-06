@@ -249,19 +249,17 @@ function createInstallments({
         );
 
         addTransaction({
-            id: Date.now() + i,
+            id: Date.now(),
             type,
             category,
-            description: `${description} (${i}/${installmentCount})`,
-            amount: Number(installmentAmount.toFixed(2)),
-            date: formatDateForInput(installmentDate),
-            installment: true,
-            installmentNumber: i,
-            installmentTotal: installmentCount,
-            installmentGroupId,
-            paid: false,
+            description,
+            amount,
+            date,
+            installment: false,
+            installmentNumber: null,
+            installmentTotal: null,
+            installmentGroupId: null,
             paid: type === "receita"
-            
         });
         
     }
