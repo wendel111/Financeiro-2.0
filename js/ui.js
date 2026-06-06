@@ -267,22 +267,22 @@ function renderGoals() {
 export function updateDashboard() {
     const transactions = getTransactions();
 
-    const paidIncome = transactions
-        .filter(t => t.type === "receita" && t.paid)
+    const income = transactions
+        .filter(t => t.type === "receita")
         .reduce((acc, t) => acc + t.amount, 0);
 
     const paidExpense = transactions
-        .filter(t => t.type === "despesa" && t.paid)
+        .filter(t => t.type === "despesa" && t.paid === true)
         .reduce((acc, t) => acc + t.amount, 0);
 
     const pendingExpense = transactions
-        .filter(t => t.type === "despesa" && !t.paid)
+        .filter(t => t.type === "despesa" && t.paid !== true)
         .reduce((acc, t) => acc + t.amount, 0);
 
-    const balance = paidIncome - paidExpense;
+    const balance = income - paidExpense;
 
     document.getElementById("income").textContent =
-        formatCurrency(paidIncome);
+        formatCurrency(income);
 
     document.getElementById("expense").textContent =
         formatCurrency(paidExpense);
@@ -293,7 +293,6 @@ export function updateDashboard() {
     document.getElementById("pending-expense").textContent =
         formatCurrency(pendingExpense);
 }
-
 function updateMonthlyReport() {
     const report = document.querySelector(".monthly-report");
 
