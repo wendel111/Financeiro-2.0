@@ -1,4 +1,12 @@
 import {
+    showConfirmModal
+} from "./utils/modal.js";
+
+import {
+    showToast
+} from "./utils/toast.js";
+
+import {
     getTransactions,
     removeTransaction,
     removeInstallmentGroup,
@@ -12,10 +20,15 @@ import {
 
 import {
     getGoals,
-    removeGoal
+    removeGoal,
+    getFinancialGoals,
+    removeFinancialGoal
 } from "./goals.js";
 
 let editTransactionCallback = null;
+let editFinancialGoalCallback = null;
+let contributionFinancialGoalCallback = null;
+
 let currentFilter = "all";
 let currentMonth = "";
 let currentSearch = "";
@@ -23,34 +36,198 @@ let currentSort = "newest";
 
 export function setSort(sort) {
     currentSort = sort;
-    renderTransactions();
+    renderApp();
 }
 
 export function setSearchFilter(search) {
     currentSearch = search.toLowerCase();
-    renderTransactions();
+    renderApp();
 }
 
 export function setMonthFilter(month) {
     currentMonth = month;
-    renderTransactions();
+    renderApp();
 }
 
 export function setFilter(filter) {
     currentFilter = filter;
-    renderTransactions();
+    renderApp();
 }
 
 export function setEditTransaction(callback) {
     editTransactionCallback = callback;
 }
 
-export function renderTransactions() {
+export function setEditFinancialGoal(callback) {
+    editFinancialGoalCallback = callback;
+}
+
+export function setContributionFinancialGoal(callback) {
+    contributionFinancialGoalCallback = callback;
+}
+
+export function renderApp() {
+    renderTransactions();
+    updateDashboard();
+    updateMonthlyReport();
+    renderChart();
+    renderCategoryChart();
+    renderCategoryGoals();
+    renderFinancialGoals();
+}
+
+function renderTransactions() {
     const list = document.getElementById("transaction-list");
+
+    if (!list) {
+        return;
+    }
 
     list.innerHTML = "";
 
-    let transactions = getTransactions();
+    const transactions = getFilteredTransactions();
+
+    const counter = document.getElementById("transaction-count");
+
+    if (counter) {
+        counter.textContent =
+            `${transactions.length} lançamento${transactions.length === 1 ? "" : "s"}`;
+    }
+
+    if (transactions.length === 0) {
+        list.innerHTML = `
+            <li class="empty-state">
+                Nenhuma transação encontrada.
+            </li>
+        `;
+        return;
+    }
+
+    transactions.forEach(transaction => {
+        const li = createTransactionElement(transaction);
+
+        list.appendChild(li);
+    });
+}
+
+function createTransactionElement(transaction) {
+    const li = document.createElement("li");
+
+    const signal =
+        transaction.type === "receita" ? "+" : "-";
+
+    const transactionClass =
+        transaction.type === "receita"
+            ? "income-item"
+            : "expense-item";
+
+    const installmentTag =
+        transaction.installment
+            ? `
+                <span class="installment-tag">
+                    Parcelado ${transaction.installmentNumber}/${transaction.installmentTotal}
+                </span>
+                <br>
+            `
+            : "";
+
+    li.classList.add(transactionClass);
+
+    if (transaction.paid) {
+        li.classList.add("paid-item");
+    }
+
+    li.innerHTML = `
+        <div>
+            <strong>${transaction.description}</strong>
+            <br>
+
+            <small>${transaction.category}</small>
+            <br>
+
+            ${installmentTag}
+
+            <small>${formatDate(transaction.date)}</small>
+        </div>
+
+        <div>
+            <span>
+                ${signal} ${formatCurrency(transaction.amount)}
+            </span>
+
+            <button class="paid-btn" type="button">
+                ${transaction.paid ? "Pago" : "Pendente"}
+            </button>
+
+            <button class="edit-btn" type="button">✏️</button>
+
+            <button class="delete-btn" type="button">🗑️</button>
+        </div>
+    `;
+
+    li.querySelector(".paid-btn")
+        .addEventListener("click", () => {
+            togglePaid(transaction.id);
+            renderApp();
+
+            showToast(
+                transaction.paid
+                    ? "Transação marcada como pendente."
+                    : "Transação marcada como paga.",
+                "success"
+            );
+        });
+
+    li.querySelector(".delete-btn")
+        .addEventListener("click", () => {
+            handleTransactionDelete(transaction);
+        });
+
+    li.querySelector(".edit-btn")
+        .addEventListener("click", () => {
+            if (editTransactionCallback) {
+                editTransactionCallback(transaction);
+            }
+        });
+
+    return li;
+}
+
+async function handleTransactionDelete(transaction) {
+    if (transaction.installment && transaction.installmentGroupId) {
+        const deleteAll = await showConfirmModal({
+            title: "Excluir compra parcelada?",
+            message: "Essa transação faz parte de uma compra parcelada. Deseja excluir todas as parcelas?",
+            confirmText: "Excluir todas",
+            cancelText: "Cancelar",
+            type: "danger"
+        });
+
+        if (deleteAll) {
+            removeInstallmentGroup(transaction.installmentGroupId);
+            renderApp();
+            showToast("Parcelas excluídas com sucesso.", "success");
+            return;
+        }
+    }
+
+    const confirmDelete = await showConfirmModal({
+        title: "Excluir transação?",
+        message: `Deseja excluir "${transaction.description}"?`,
+        confirmText: "Excluir",
+        cancelText: "Cancelar",
+        type: "danger"
+    });
+
+    if (confirmDelete) {
+        removeTransaction(transaction.id);
+        renderApp();
+        showToast("Transação excluída com sucesso.", "success");
+    }
+}
+
+function getFilteredTransactions() {
+    let transactions = [...getTransactions()];
 
     if (currentFilter !== "all") {
         transactions = transactions.filter(
@@ -59,18 +236,34 @@ export function renderTransactions() {
     }
 
     if (currentSearch) {
-        transactions = transactions.filter(transaction =>
-            transaction.description.toLowerCase().includes(currentSearch) ||
-            transaction.category.toLowerCase().includes(currentSearch)
-        );
+        transactions = transactions.filter(transaction => {
+            const description =
+                transaction.description?.toLowerCase() || "";
+
+            const category =
+                transaction.category?.toLowerCase() || "";
+
+            return (
+                description.includes(currentSearch) ||
+                category.includes(currentSearch)
+            );
+        });
     }
 
     if (currentMonth) {
         transactions = transactions.filter(
-            transaction => transaction.date.startsWith(currentMonth)
+            transaction =>
+                transaction.date &&
+                transaction.date.startsWith(currentMonth)
         );
     }
 
+    sortTransactions(transactions);
+
+    return transactions;
+}
+
+function sortTransactions(transactions) {
     transactions.sort((a, b) => {
         if (currentSort === "newest") {
             return new Date(b.date) - new Date(a.date);
@@ -90,103 +283,9 @@ export function renderTransactions() {
 
         return 0;
     });
-
-    transactions.forEach(transaction => {
-        const li = document.createElement("li");
-
-        const signal =
-            transaction.type === "receita" ? "+" : "-";
-
-        const transactionClass =
-            transaction.type === "receita"
-                ? "income-item"
-                : "expense-item";
-
-        const installmentTag = transaction.installment
-            ? `
-                <span class="installment-tag">
-                    Parcelado ${transaction.installmentNumber}/${transaction.installmentTotal}
-                </span>
-                <br>
-            `
-            : "";
-
-        li.classList.add(transactionClass);
-        if (transaction.paid) {
-    li.classList.add("paid-item");
 }
 
-        li.innerHTML = `
-            <div>
-                <strong>${transaction.description}</strong>
-                <br>
-
-                <small>${transaction.category}</small>
-                <br>
-
-                ${installmentTag}
-
-                <small>${formatDate(transaction.date)}</small>
-            </div>
-
-            <div>
-                <span>
-                    ${signal} ${formatCurrency(transaction.amount)}
-                </span>
-
-                <button class="paid-btn">
-                    ${transaction.paid ? "Pago" : "Pendente"}
-                </button>
-
-                <button class="edit-btn">✏️</button>
-                <button class="delete-btn">🗑️</button>
-            </div>
-        `;
-
-        li.querySelector(".paid-btn").addEventListener("click", () => {
-    togglePaid(transaction.id);
-    renderTransactions();
-});
-
-li.querySelector(".delete-btn").addEventListener("click", () => {
-    if (transaction.installment && transaction.installmentGroupId) {
-        const deleteAll = confirm(
-            "Esta é uma compra parcelada. Deseja excluir todas as parcelas?"
-        );
-
-        if (deleteAll) {
-            removeInstallmentGroup(transaction.installmentGroupId);
-            renderTransactions();
-            return;
-        }
-    }
-
-    const confirmDelete =
-        confirm("Deseja excluir esta transação?");
-
-    if (confirmDelete) {
-        removeTransaction(transaction.id);
-        renderTransactions();
-    }
-});
-
-        li.querySelector(".edit-btn").addEventListener("click", () => {
-            if (editTransactionCallback) {
-                editTransactionCallback(transaction);
-            }
-        });
-
-        list.appendChild(li);
-    });
-
-    updateDashboard();
-    renderChart();
-    renderCategoryChart();
-    renderGoals();
-    updateMonthlyReport();
-}
-
-function renderGoals() {
+function renderCategoryGoals() {
     const list = document.getElementById("goal-list");
 
     if (!list) {
@@ -197,6 +296,15 @@ function renderGoals() {
 
     const goals = getGoals();
     const transactions = getTransactions();
+
+    if (goals.length === 0) {
+        list.innerHTML = `
+            <li class="empty-state">
+                Nenhum limite por categoria cadastrado.
+            </li>
+        `;
+        return;
+    }
 
     goals.forEach(goal => {
         const spent = transactions
@@ -218,13 +326,19 @@ function renderGoals() {
 
         const li = document.createElement("li");
 
+        li.classList.add(
+            difference >= 0
+                ? "income-item"
+                : "expense-item"
+        );
+
         li.innerHTML = `
             <div class="goal-content">
                 <strong>${goal.category}</strong>
 
                 <small>
                     Gasto: ${formatCurrency(spent)} /
-                    Meta: ${formatCurrency(goal.amount)}
+                    Limite: ${formatCurrency(goal.amount)}
                 </small>
 
                 <div class="progress-bar">
@@ -248,17 +362,148 @@ function renderGoals() {
                 </small>
             </div>
 
-            <button class="delete-btn">🗑️</button>
+            <button class="delete-btn" type="button">🗑️</button>
         `;
 
+        li.querySelector(".delete-btn")
+            .addEventListener("click", async () => {
+                const confirmDelete = await showConfirmModal({
+                    title: "Excluir limite?",
+                    message: `Deseja excluir o limite da categoria "${goal.category}"?`,
+                    confirmText: "Excluir",
+                    cancelText: "Cancelar",
+                    type: "danger"
+                });
+
+                if (confirmDelete) {
+                    removeGoal(goal.category);
+                    renderApp();
+                    showToast("Limite removido com sucesso.", "success");
+                }
+            });
+
+        list.appendChild(li);
+    });
+}
+
+function renderFinancialGoals() {
+    const list = document.getElementById("financial-goal-list");
+
+    if (!list) {
+        return;
+    }
+
+    list.innerHTML = "";
+
+    const goals = getFinancialGoals();
+
+    if (goals.length === 0) {
+        list.innerHTML = `
+            <li class="empty-state">
+                Nenhum objetivo financeiro cadastrado.
+            </li>
+        `;
+        return;
+    }
+
+    goals.forEach(goal => {
+        const percentage =
+            goal.targetAmount > 0
+                ? Math.min((goal.currentAmount / goal.targetAmount) * 100, 100)
+                : 0;
+
+        const remaining =
+            goal.targetAmount - goal.currentAmount;
+
+        const li = document.createElement("li");
+
         li.classList.add(
-            difference >= 0 ? "income-item" : "expense-item"
+            remaining > 0
+                ? "warning-item"
+                : "income-item"
         );
 
-        li.querySelector(".delete-btn").addEventListener("click", () => {
-            removeGoal(goal.category);
-            renderTransactions();
-        });
+        li.innerHTML = `
+            <div class="goal-content">
+                <strong>${goal.name}</strong>
+
+                <small>
+                    Guardado: ${formatCurrency(goal.currentAmount)} /
+                    Objetivo: ${formatCurrency(goal.targetAmount)}
+                </small>
+
+                <div class="progress-bar">
+                    <div
+                        class="progress-fill ${
+                            remaining > 0
+                                ? "progress-warning"
+                                : "progress-ok"
+                        }"
+                        style="width: ${percentage}%"
+                    ></div>
+                </div>
+
+                <small>
+                    ${percentage.toFixed(0)}%
+                    ${
+                        remaining > 0
+                            ? `- Faltam ${formatCurrency(remaining)}`
+                            : "- Meta concluída"
+                    }
+                </small>
+
+                ${
+                    goal.deadline
+                        ? `<small>Prazo: ${formatDate(goal.deadline)}</small>`
+                        : ""
+                }
+            </div>
+
+            <div>
+                <button class="contribution-btn" type="button">
+                    + Aporte
+                </button>
+
+                <button class="edit-btn" type="button">
+                    ✏️
+                </button>
+
+                <button class="delete-btn" type="button">
+                    🗑️
+                </button>
+            </div>
+        `;
+
+        li.querySelector(".contribution-btn")
+            .addEventListener("click", () => {
+                if (contributionFinancialGoalCallback) {
+                    contributionFinancialGoalCallback(goal);
+                }
+            });
+
+        li.querySelector(".edit-btn")
+            .addEventListener("click", () => {
+                if (editFinancialGoalCallback) {
+                    editFinancialGoalCallback(goal);
+                }
+            });
+
+        li.querySelector(".delete-btn")
+            .addEventListener("click", async () => {
+                const confirmDelete = await showConfirmModal({
+                    title: "Excluir objetivo?",
+                    message: `Deseja excluir o objetivo "${goal.name}"?`,
+                    confirmText: "Excluir",
+                    cancelText: "Cancelar",
+                    type: "danger"
+                });
+
+                if (confirmDelete) {
+                    removeFinancialGoal(goal.id);
+                    renderApp();
+                    showToast("Objetivo excluído com sucesso.", "success");
+                }
+            });
 
         list.appendChild(li);
     });
@@ -268,31 +513,31 @@ export function updateDashboard() {
     const transactions = getTransactions();
 
     const income = transactions
-        .filter(t => t.type === "receita")
-        .reduce((acc, t) => acc + t.amount, 0);
+        .filter(transaction => transaction.type === "receita")
+        .reduce((acc, transaction) => acc + transaction.amount, 0);
 
     const paidExpense = transactions
-        .filter(t => t.type === "despesa" && t.paid === true)
-        .reduce((acc, t) => acc + t.amount, 0);
+        .filter(transaction =>
+            transaction.type === "despesa" &&
+            transaction.paid === true
+        )
+        .reduce((acc, transaction) => acc + transaction.amount, 0);
 
     const pendingExpense = transactions
-        .filter(t => t.type === "despesa" && t.paid !== true)
-        .reduce((acc, t) => acc + t.amount, 0);
+        .filter(transaction =>
+            transaction.type === "despesa" &&
+            transaction.paid !== true
+        )
+        .reduce((acc, transaction) => acc + transaction.amount, 0);
 
     const balance = income - paidExpense;
 
-    document.getElementById("income").textContent =
-        formatCurrency(income);
-
-    document.getElementById("expense").textContent =
-        formatCurrency(paidExpense);
-
-    document.getElementById("balance").textContent =
-        formatCurrency(balance);
-
-    document.getElementById("pending-expense").textContent =
-        formatCurrency(pendingExpense);
+    setText("income", formatCurrency(income));
+    setText("expense", formatCurrency(paidExpense));
+    setText("balance", formatCurrency(balance));
+    setText("pending-expense", formatCurrency(pendingExpense));
 }
+
 function updateMonthlyReport() {
     const report = document.querySelector(".monthly-report");
 
@@ -304,7 +549,9 @@ function updateMonthlyReport() {
 
     if (currentMonth) {
         transactions = transactions.filter(
-            transaction => transaction.date.startsWith(currentMonth)
+            transaction =>
+                transaction.date &&
+                transaction.date.startsWith(currentMonth)
         );
     }
 
@@ -323,17 +570,18 @@ function updateMonthlyReport() {
             ? (balance / income) * 100
             : 0;
 
-    document.getElementById("monthly-income").textContent =
-        formatCurrency(income);
+    setText("monthly-income", formatCurrency(income));
+    setText("monthly-expense", formatCurrency(expense));
+    setText("monthly-balance", formatCurrency(balance));
+    setText("saving-rate", `${savingRate.toFixed(0)}%`);
+}
 
-    document.getElementById("monthly-expense").textContent =
-        formatCurrency(expense);
+function setText(id, value) {
+    const element = document.getElementById(id);
 
-    document.getElementById("monthly-balance").textContent =
-        formatCurrency(balance);
-
-    document.getElementById("saving-rate").textContent =
-        `${savingRate.toFixed(0)}%`;
+    if (element) {
+        element.textContent = value;
+    }
 }
 
 function formatDate(dateString) {

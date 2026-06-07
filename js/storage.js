@@ -1,4 +1,4 @@
-    const STORAGE_KEY = "fincontrol_transactions";
+const STORAGE_KEY = "fincontrol_transactions";
 
 export function saveTransactions(transactions) {
     localStorage.setItem(
@@ -8,7 +8,8 @@ export function saveTransactions(transactions) {
 }
 
 export function loadTransactions() {
-    const data = localStorage.getItem(STORAGE_KEY);
+    const data =
+        localStorage.getItem(STORAGE_KEY);
 
     return data ? JSON.parse(data) : [];
 }

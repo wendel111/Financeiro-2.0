@@ -8,18 +8,13 @@ const THEME_KEY =
 
 export function initializeTheme() {
     const savedTheme =
-        localStorage.getItem(
-            THEME_KEY
-        );
+        localStorage.getItem(THEME_KEY);
 
     const theme =
         savedTheme || "light";
 
     document.documentElement
-        .setAttribute(
-            "data-theme",
-            theme
-        );
+        .setAttribute("data-theme", theme);
 
     updateButtonText(theme);
 
@@ -30,9 +25,7 @@ export function initializeTheme() {
 export function toggleTheme() {
     const currentTheme =
         document.documentElement
-            .getAttribute(
-                "data-theme"
-            );
+            .getAttribute("data-theme");
 
     const newTheme =
         currentTheme === "dark"
@@ -40,15 +33,9 @@ export function toggleTheme() {
             : "dark";
 
     document.documentElement
-        .setAttribute(
-            "data-theme",
-            newTheme
-        );
+        .setAttribute("data-theme", newTheme);
 
-    localStorage.setItem(
-        THEME_KEY,
-        newTheme
-    );
+    localStorage.setItem(THEME_KEY, newTheme);
 
     updateButtonText(newTheme);
 
@@ -58,9 +45,7 @@ export function toggleTheme() {
 
 function updateButtonText(theme) {
     const button =
-        document.getElementById(
-            "theme-toggle"
-        );
+        document.getElementById("theme-toggle");
 
     if (!button) {
         return;

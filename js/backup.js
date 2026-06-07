@@ -5,9 +5,14 @@ export function exportData() {
                 localStorage.getItem("fincontrol_transactions")
             ) || [],
 
-        goals:
+        categoryGoals:
             JSON.parse(
                 localStorage.getItem("fincontrol_goals")
+            ) || [],
+
+        financialGoals:
+            JSON.parse(
+                localStorage.getItem("fincontrol_financial_goals")
             ) || []
     };
 
@@ -18,10 +23,14 @@ export function exportData() {
         }
     );
 
-    const link = document.createElement("a");
+    const link =
+        document.createElement("a");
 
-    link.href = URL.createObjectURL(file);
-    link.download = "fincontrol-backup.json";
+    link.href =
+        URL.createObjectURL(file);
+
+    link.download =
+        "fincontrol-backup.json";
 
     link.click();
 
@@ -29,10 +38,12 @@ export function exportData() {
 }
 
 export function importData(file, callback) {
-    const reader = new FileReader();
+    const reader =
+        new FileReader();
 
     reader.onload = event => {
-        const data = JSON.parse(event.target.result);
+        const data =
+            JSON.parse(event.target.result);
 
         localStorage.setItem(
             "fincontrol_transactions",
@@ -41,7 +52,12 @@ export function importData(file, callback) {
 
         localStorage.setItem(
             "fincontrol_goals",
-            JSON.stringify(data.goals || [])
+            JSON.stringify(data.categoryGoals || data.goals || [])
+        );
+
+        localStorage.setItem(
+            "fincontrol_financial_goals",
+            JSON.stringify(data.financialGoals || [])
         );
 
         callback();

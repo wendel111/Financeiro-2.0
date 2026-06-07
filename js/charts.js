@@ -6,19 +6,21 @@ let financialChart = null;
 let categoryChart = null;
 
 export function renderChart() {
-    const transactions = getTransactions();
+    const transactions =
+        getTransactions();
 
     const income = transactions
-        .filter(t => t.type === "receita")
-        .reduce((acc, t) => acc + t.amount, 0);
+        .filter(transaction => transaction.type === "receita")
+        .reduce((acc, transaction) => acc + transaction.amount, 0);
 
     const expense = transactions
-        .filter(t => t.type === "despesa")
-        .reduce((acc, t) => acc + t.amount, 0);
+        .filter(transaction => transaction.type === "despesa")
+        .reduce((acc, transaction) => acc + transaction.amount, 0);
 
-    const canvas = document.getElementById("financial-chart");
+    const canvas =
+        document.getElementById("financial-chart");
 
-    if (!canvas) {
+    if (!canvas || typeof Chart === "undefined") {
         return;
     }
 
@@ -72,7 +74,8 @@ export function renderChart() {
 }
 
 export function renderCategoryChart() {
-    const transactions = getTransactions();
+    const transactions =
+        getTransactions();
 
     const expenses = transactions.filter(
         transaction => transaction.type === "despesa"
@@ -88,9 +91,10 @@ export function renderCategoryChart() {
             (categoryTotals[category] || 0) + transaction.amount;
     });
 
-    const canvas = document.getElementById("category-chart");
+    const canvas =
+        document.getElementById("category-chart");
 
-    if (!canvas) {
+    if (!canvas || typeof Chart === "undefined") {
         return;
     }
 

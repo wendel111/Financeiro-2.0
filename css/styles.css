@@ -7,33 +7,27 @@
 :root {
     --primary: #6366f1;
     --primary-hover: #4f46e5;
-
     --success: #22c55e;
     --danger: #ef4444;
     --warning: #f59e0b;
-
     --background: #f1f5f9;
     --surface: #ffffff;
-
+    --surface-muted: #f8fafc;
     --text-primary: #0f172a;
     --text-secondary: #64748b;
-
     --border: #e2e8f0;
     --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
     --shadow-hover: 0 16px 35px rgba(15, 23, 42, 0.12);
-
     --radius: 18px;
 }
 
 [data-theme="dark"] {
     --background: #0f172a;
     --surface: #1e293b;
-
+    --surface-muted: #111827;
     --text-primary: #f8fafc;
     --text-secondary: #cbd5e1;
-
     --border: #334155;
-
     --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     --shadow-hover: 0 16px 35px rgba(0, 0, 0, 0.45);
 }
@@ -49,18 +43,59 @@ body {
 }
 
 .container {
-    max-width: 1100px;
+    max-width: 1120px;
     margin: 0 auto;
 }
 
-header {
-    text-align: center;
-    margin-bottom: 36px;
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
 }
 
-header h1 {
+.app-header h1 {
     font-size: 2.3rem;
     font-weight: 800;
+}
+
+.app-header p,
+.section-description {
+    color: var(--text-secondary);
+    margin-top: 6px;
+}
+
+.app-nav {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+    padding: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+}
+
+.nav-btn {
+    background: transparent;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex: 1;
+}
+
+.nav-btn.active {
+    background: var(--primary);
+    color: white;
+}
+
+.app-section {
+    display: none;
+}
+
+.app-section.active-section {
+    display: block;
 }
 
 .dashboard {
@@ -75,8 +110,12 @@ header h1 {
 .transactions,
 .chart-section,
 .goals-section,
-.backup-section {
-    background: rgba(255, 255, 255, 0.9);
+.backup-section,
+.monthly-report,
+.financial-goals-card,
+.category-goals-card {
+    background: var(--surface);
+    color: var(--text-primary);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
@@ -107,7 +146,10 @@ header h1 {
 .transactions,
 .chart-section,
 .goals-section,
-.backup-section {
+.backup-section,
+.monthly-report,
+.financial-goals-card,
+.category-goals-card {
     padding: 28px;
     margin-bottom: 28px;
 }
@@ -117,9 +159,19 @@ h2 {
     font-size: 1.35rem;
 }
 
+h3 {
+    margin-bottom: 12px;
+}
+
 form {
     display: grid;
     gap: 16px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
 }
 
 input,
@@ -155,37 +207,55 @@ button:hover {
     transform: translateY(-1px);
 }
 
+#theme-toggle,
 #submit-button,
+#financial-goal-submit-button,
 .filter-btn.active {
     background: var(--primary);
     color: white;
 }
 
+#theme-toggle:hover,
 #submit-button:hover,
+#financial-goal-submit-button:hover,
 .filter-btn.active:hover {
     background: var(--primary-hover);
 }
 
-#cancel-button {
+#cancel-button,
+#financial-goal-cancel-button {
     background: #e2e8f0;
-    color: var(--text-primary);
-}
-
-#cancel-button:hover {
-    background: #cbd5e1;
+    color: #0f172a;
 }
 
 .form-actions,
 .filters,
-.month-filter {
+.month-filter,
+.settings-actions {
     display: flex;
     gap: 12px;
     align-items: center;
     flex-wrap: wrap;
 }
 
+.filters-panel {
+    display: grid;
+    grid-template-columns: 180px 1fr 220px;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.filters-panel label,
+.sort-box label,
+.month-filter label {
+    color: var(--text-secondary);
+    font-weight: 700;
+    display: block;
+    margin-bottom: 6px;
+}
+
 .filters {
-    margin: 20px 0;
+    margin: 18px 0;
 }
 
 .filter-btn {
@@ -195,37 +265,35 @@ button:hover {
 }
 
 .filter-btn:hover {
-    background: #f8fafc;
+    background: var(--surface-muted);
 }
 
-.month-filter {
-    margin-bottom: 20px;
-}
-
-.month-filter label {
-    color: var(--text-secondary);
-    font-weight: 700;
-}
-
-.month-filter input {
-    max-width: 190px;
-}
-
-#transaction-list,
-#goal-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
-
-#transaction-list li,
-#goal-list li {
+.section-title-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 16px;
+}
 
+.section-title-row small {
+    color: var(--text-secondary);
+}
+
+#transaction-list,
+#goal-list,
+#financial-goal-list {
+    list-style: none;
+    display: grid;
+    gap: 14px;
+}
+
+#transaction-list li,
+#goal-list li,
+#financial-goal-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
     padding: 18px;
     border: 1px solid var(--border);
     border-radius: 16px;
@@ -235,7 +303,8 @@ button:hover {
 }
 
 #transaction-list li:hover,
-#goal-list li:hover {
+#goal-list li:hover,
+#financial-goal-list li:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-hover);
 }
@@ -248,19 +317,25 @@ button:hover {
     border-left: 6px solid var(--danger) !important;
 }
 
-#transaction-list strong,
-#goal-list strong {
-    font-size: 1rem;
+.warning-item {
+    border-left: 6px solid var(--warning) !important;
 }
 
-#transaction-list small,
-#goal-list small {
+.goal-content {
+    flex: 1;
+    display: grid;
+    gap: 8px;
+}
+
+small {
     color: var(--text-secondary);
     line-height: 1.6;
 }
 
 .edit-btn,
-.delete-btn {
+.delete-btn,
+.paid-btn,
+.contribution-btn {
     padding: 10px 13px;
     border-radius: 12px;
     margin-left: 6px;
@@ -271,213 +346,10 @@ button:hover {
     color: var(--warning);
 }
 
-.edit-btn:hover {
-    background: rgba(245, 158, 11, 0.24);
-}
-
-.delete-btn {
+.delete-btn,
+.danger-button {
     background: rgba(239, 68, 68, 0.14);
     color: var(--danger);
-}
-
-.delete-btn:hover {
-    background: rgba(239, 68, 68, 0.24);
-}
-
-.chart-section canvas {
-    max-height: 320px;
-}
-
-.backup-section button {
-    margin-right: 10px;
-    margin-bottom: 10px;
-}
-
-@media (max-width: 768px) {
-    body {
-        padding: 16px;
-    }
-
-    header h1 {
-        font-size: 1.9rem;
-    }
-
-    .form-section,
-    .transactions,
-    .chart-section,
-    .goals-section,
-    .backup-section {
-        padding: 20px;
-    }
-
-    #transaction-list li,
-    #goal-list li {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .form-actions,
-    .filters,
-    .month-filter {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .month-filter input {
-        max-width: 100%;
-    }
-
-    button {
-        width: 100%;
-    }
-}
-
-#theme-toggle {
-
-    margin-top: 15px;
-
-    background: var(--primary);
-
-    color: white;
-
-    width: auto;
-
-    padding: 10px 18px;
-}
-
-#theme-toggle:hover {
-
-    background: var(--primary-hover);
-}
-
-.card,
-.form-section,
-.transactions,
-.chart-section,
-.goals-section,
-.backup-section {
-    background: var(--surface);
-    color: var(--text-primary);
-}
-
-.card h3,
-.card p,
-.chart-section h2,
-.form-section h2,
-.transactions h2,
-.goals-section h2,
-.backup-section h2 {
-    color: var(--text-primary);
-}
-
-input,
-select {
-    background: var(--surface);
-    color: var(--text-primary);
-    border-color: var(--border);
-}
-
-.filter-btn {
-    background: var(--surface);
-    color: var(--text-primary);
-    border: 1px solid var(--border);
-}
-
-#transaction-list li,
-#goal-list li {
-    background: var(--surface);
-    color: var(--text-primary);
-}
-
-canvas {
-    background: var(--surface);
-}
-
-.backup-section {
-    background: var(--surface);
-    padding: 30px;
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 30px;
-}
-
-.backup-section button {
-    margin-right: 10px;
-}
-
-.goal-content {
-    flex: 1;
-    display: grid;
-    gap: 8px;
-}
-
-.progress-bar {
-    width: 100%;
-    height: 10px;
-    background: var(--border);
-    border-radius: 999px;
-    overflow: hidden;
-}
-
-.progress-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.3s ease;
-}
-
-.progress-ok {
-    background: var(--success);
-}
-
-.progress-danger {
-    background: var(--danger);
-}
-.monthly-report {
-    margin: 20px 0;
-    padding: 18px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    display: grid;
-    gap: 8px;
-}
-
-.monthly-report h3 {
-    margin-bottom: 8px;
-}
-
-.monthly-report p {
-    display: flex;
-    justify-content: space-between;
-    color: var(--text-secondary);
-}
-
-.monthly-report strong {
-    color: var(--text-primary);
-}
-
-.search-box {
-    margin: 20px 0;
-}
-
-.search-box input {
-    width: 100%;
-}
-
-.sort-box {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 20px 0;
-}
-
-.sort-box label {
-    color: var(--text-secondary);
-    font-weight: 700;
-}
-
-.sort-box select {
-    max-width: 220px;
 }
 
 .danger-button {
@@ -485,8 +357,18 @@ canvas {
     color: white;
 }
 
-.danger-button:hover {
-    background: #dc2626;
+.paid-btn,
+.contribution-btn {
+    background: rgba(34, 197, 94, 0.14);
+    color: var(--success);
+}
+
+.paid-item {
+    opacity: 0.72;
+}
+
+.paid-item strong {
+    text-decoration: line-through;
 }
 
 .installment-box {
@@ -517,16 +399,122 @@ canvas {
     font-weight: 800;
 }
 
-.paid-btn {
-    background: rgba(34, 197, 94, 0.14);
-    color: var(--success);
-    margin-left: 6px;
+.progress-bar {
+    width: 100%;
+    height: 10px;
+    background: var(--border);
+    border-radius: 999px;
+    overflow: hidden;
 }
 
-.paid-item {
-    opacity: 0.7;
+.progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.3s ease;
 }
 
-.paid-item strong {
-    text-decoration: line-through;
+.progress-ok {
+    background: var(--success);
+}
+
+.progress-danger {
+    background: var(--danger);
+}
+
+.progress-warning {
+    background: var(--warning);
+}
+
+.monthly-report {
+    display: grid;
+    gap: 8px;
+}
+
+.monthly-report p {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-secondary);
+}
+
+.monthly-report strong {
+    color: var(--text-primary);
+}
+
+.chart-section canvas {
+    max-height: 320px;
+    background: var(--surface);
+}
+
+.section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+}
+
+.empty-state {
+    padding: 20px;
+    text-align: center;
+    color: var(--text-secondary);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 16px;
+    }
+
+    .app-header {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .app-header h1 {
+        font-size: 1.9rem;
+    }
+
+    .app-nav {
+        position: sticky;
+        top: 10px;
+        z-index: 10;
+    }
+
+    .nav-btn {
+        flex: 0 0 auto;
+    }
+
+    .form-section,
+    .transactions,
+    .chart-section,
+    .goals-section,
+    .backup-section,
+    .monthly-report,
+    .financial-goals-card,
+    .category-goals-card {
+        padding: 20px;
+    }
+
+    .form-grid,
+    .filters-panel {
+        grid-template-columns: 1fr;
+    }
+
+    #transaction-list li,
+    #goal-list li,
+    #financial-goal-list li {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .form-actions,
+    .filters,
+    .settings-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    button {
+        width: 100%;
+    }
 }
