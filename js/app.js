@@ -1,4 +1,9 @@
 import {
+    saveCard,
+        getCards
+} from "./cards.js";
+
+import {
     showToast
 } from "./utils/toast.js";
 
@@ -20,7 +25,9 @@ import {
         setFilter,
         setMonthFilter,
         setSearchFilter,
-        setSort
+        setSort,
+        setInvoiceCardFilter,
+        setInvoiceMonthFilter
     } from "./ui.js";
 
     import {
@@ -86,8 +93,41 @@ import {
     const installmentCountInput = document.getElementById("installment-count");
 
     const themeButton = document.getElementById("theme-toggle");
+    const cardForm = document.getElementById("card-form");
+    const paymentMethodSelect = document.getElementById("payment-method");
+    const creditCardSelect = document.getElementById("credit-card-select");
+    const invoiceCardFilter = document.getElementById("invoice-card-filter");
+    const invoiceMonthFilter =
+    document.getElementById("invoice-month-filter");
 
-    typeSelect.addEventListener("change", updateCategories);
+
+
+    if (invoiceMonthFilter) {
+    invoiceMonthFilter.addEventListener(
+        "change",
+        event => {
+            setInvoiceMonthFilter(event.target.value);
+        }
+    );  
+}
+
+    cardForm.addEventListener(
+    "submit",
+    handleCardSubmit
+);
+
+paymentMethodSelect.addEventListener(
+    "change",
+    () => {
+        handlePaymentMethodChange();
+        updateTransactionFormVisibility();
+    }
+);
+
+    typeSelect.addEventListener("change", () => {
+    updateCategories();
+    updateTransactionFormVisibility();
+});
     form.addEventListener("submit", handleSubmit);
     cancelButton.addEventListener("click", cancelEditing);
 
@@ -187,6 +227,7 @@ clearDataButton.addEventListener(
     setContributionFinancialGoal(addContributionToFinancialGoal);
     setupNavigation();
     updateCategories();
+    updateTransactionFormVisibility();
     renderApp();
     initializeTheme();
 
@@ -198,9 +239,24 @@ clearDataButton.addEventListener(
         const description = document.getElementById("description").value;
         const amount = Number(document.getElementById("amount").value);
         const date = document.getElementById("date").value;
+        const paymentMethod =
+    type === "despesa"
+        ? paymentMethodSelect.value
+        : null;
+
+const creditCardId =
+    paymentMethod === "credito"
+        ? Number(creditCardSelect.value)
+        : null;
+
+const isPaid =
+    type === "receita"
+        ? true
+        : paymentMethod !== "credito";
 
         const isInstallment = isInstallmentInput.checked;
         const installmentCount = Number(installmentCountInput.value);
+        
 
         if (editingId) {
             updateTransaction({
@@ -214,7 +270,9 @@ clearDataButton.addEventListener(
                 installmentNumber: null,
                 installmentTotal: null,
                 installmentGroupId: null,
-                paid: type === "receita"
+                paymentMethod,
+                creditCardId,
+                paid: isPaid
             });
 
             editingId = null;
@@ -228,7 +286,9 @@ clearDataButton.addEventListener(
                     description,
                     amount,
                     date,
-                    installmentCount
+                    installmentCount,
+                    paymentMethod,
+                    creditCardId
                 });
             } else {
                 addTransaction({
@@ -242,14 +302,18 @@ clearDataButton.addEventListener(
                     installmentNumber: null,
                     installmentTotal: null,
                     installmentGroupId: null,
-                    paid: type === "receita"
+                    paymentMethod,
+                    creditCardId,
+                    paid: isPaid
                 });
             }
         }
 
         renderApp();
         form.reset();
+        updateTransactionFormVisibility();
         updateCategories();
+        updateTransactionFormVisibility();
 
         installmentCountInput.style.display = "none";
     }
@@ -260,7 +324,9 @@ clearDataButton.addEventListener(
         description,
         amount,
         date,
-        installmentCount
+        installmentCount,
+        paymentMethod,
+        creditCardId    
     }) {
         if (!installmentCount || installmentCount < 2) {
             showToast("Informe uma quantidade válida de parcelas.");
@@ -285,6 +351,8 @@ clearDataButton.addEventListener(
                 description,
                 amount: Number(installmentAmount.toFixed(2)),
                 date: formatDateForInput(installmentDate),
+                paymentMethod,
+                creditCardId,
                 installment: true,
                 installmentNumber: i,
                 installmentTotal: installmentCount,
@@ -329,6 +397,8 @@ clearDataButton.addEventListener(
 
         submitButton.textContent = "Adicionar";
         cancelButton.style.display = "none";
+        creditCardSelect.style.display = "none";
+        creditCardSelect.required = false;
     }
 
     function updateCategories() {
@@ -495,3 +565,102 @@ clearDataButton.addEventListener(
 
         showToast("Aporte adicionado com sucesso.", "success");
     }
+
+    function handleCardSubmit(event) {
+    event.preventDefault();
+
+    const card = {
+        id: Date.now(),
+        name: document.getElementById("card-name").value,
+        limit: Number(
+            document.getElementById("card-limit").value
+        ),
+        closingDay: Number(
+            document.getElementById("card-closing-day").value
+        ),
+        dueDay: Number(
+            document.getElementById("card-due-day").value
+        )
+    };
+
+    saveCard(card);
+
+    renderApp();
+
+    cardForm.reset();
+
+    showToast(
+        "Cartão cadastrado com sucesso.",
+        "success"
+    );
+}
+function handlePaymentMethodChange() {
+    const paymentMethod =
+        paymentMethodSelect.value;
+
+    if (paymentMethod === "credito") {
+        creditCardSelect.style.display = "block";
+        creditCardSelect.required = true;
+        loadCreditCardsSelect();
+    } else {
+        creditCardSelect.style.display = "none";
+        creditCardSelect.required = false;
+        creditCardSelect.value = "";
+    }
+}
+
+function loadCreditCardsSelect() {
+    const cards = getCards();
+
+    creditCardSelect.innerHTML = `
+        <option value="">
+            Selecione o cartão
+        </option>
+    `;
+
+    cards.forEach(card => {
+        const option =
+            document.createElement("option");
+
+        option.value = card.id;
+        option.textContent = card.name;
+
+        creditCardSelect.appendChild(option);
+    });
+}
+
+function updateTransactionFormVisibility() {
+    const type = typeSelect.value;
+    const paymentMethod = paymentMethodSelect.value;
+
+    const isExpense = type === "despesa";
+    const isCredit = paymentMethod === "credito";
+
+    paymentMethodSelect.style.display =
+        isExpense ? "block" : "none";
+
+    paymentMethodSelect.required = isExpense;
+
+    creditCardSelect.style.display =
+        isExpense && isCredit ? "block" : "none";
+
+    creditCardSelect.required =
+        isExpense && isCredit;
+
+    isInstallmentInput.parentElement.style.display =
+        isExpense && isCredit ? "block" : "none";
+
+    installmentCountInput.style.display =
+        isExpense &&
+        isCredit &&
+        isInstallmentInput.checked
+            ? "block"
+            : "none";
+
+    if (!isExpense) {
+        paymentMethodSelect.value = "";
+        creditCardSelect.value = "";
+        isInstallmentInput.checked = false;
+        installmentCountInput.value = "";
+    }
+}

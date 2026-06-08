@@ -22,6 +22,7 @@
     <nav class="app-nav">
         <button class="nav-btn active" data-section="dashboard-section">Dashboard</button>
         <button class="nav-btn" data-section="transactions-section">Transações</button>
+        <button class="nav-btn" data-section="cards-section">Cartões</button>
         <button class="nav-btn" data-section="goals-section">Metas</button>
         <button class="nav-btn" data-section="settings-section">Configurações</button>
     </nav>
@@ -47,8 +48,27 @@
                 </div>
 
                 <div class="card">
-                    <h3>A Pagar</h3>
+                    <h3>Crédito em Aberto</h3>
                     <p id="pending-expense">R$ 0,00</p>
+                </div>
+                <div class="card smart-card">
+                    <h3>Economia do Mês</h3>
+                    <p id="monthly-saving-card">R$ 0,00</p>
+                </div>
+
+                <div class="card smart-card">
+                    <h3>Gasto Médio Diário</h3>
+                    <p id="daily-average-card">R$ 0,00</p>
+                </div>
+
+                <div class="card smart-card">
+                    <h3>Maior Categoria</h3>
+                    <p id="top-category-card">-</p>
+                </div>
+
+                <div class="card smart-card">
+                    <h3>Uso do Crédito</h3>
+                    <p id="credit-usage-card">R$ 0,00</p>
                 </div>
             </section>
 
@@ -56,10 +76,45 @@
                 <h3>Resumo do Mês</h3>
 
                 <p>Receitas: <strong id="monthly-income">R$ 0,00</strong></p>
+                <p>Pix: <strong id="monthly-pix">R$ 0,00</strong></p>
+                <p>Débito: <strong id="monthly-debit">R$ 0,00</strong></p>
+                <p>Crédito: <strong id="monthly-credit">R$ 0,00</strong></p>
+                <p>Dinheiro: <strong id="monthly-cash">R$ 0,00</strong></p>
                 <p>Despesas: <strong id="monthly-expense">R$ 0,00</strong></p>
                 <p>Economia: <strong id="monthly-balance">R$ 0,00</strong></p>
                 <p>Taxa de economia: <strong id="saving-rate">0%</strong></p>
             </div>
+            <section class="payment-summary-section">
+    <h2>Gastos por Forma de Pagamento</h2>
+
+    <div class="payment-summary-grid">
+        <div class="payment-summary-card">
+            <span>Pix</span>
+            <strong id="dashboard-pix-total">R$ 0,00</strong>
+        </div>
+
+        <div class="payment-summary-card">
+            <span>Débito</span>
+            <strong id="dashboard-debit-total">R$ 0,00</strong>
+        </div>
+
+        <div class="payment-summary-card">
+            <span>Crédito</span>
+            <strong id="dashboard-credit-total">R$ 0,00</strong>
+        </div>
+
+        <div class="payment-summary-card">
+            <span>Dinheiro</span>
+            <strong id="dashboard-cash-total">R$ 0,00</strong>
+        </div>
+    </div>
+</section>
+
+            <section class="insights-section">
+                <h2>Insights Financeiros</h2>
+
+                <ul id="financial-insights"></ul>
+            </section>
 
             <section class="chart-section">
                 <h2>Resumo Financeiro</h2>
@@ -69,6 +124,11 @@
             <section class="chart-section">
                 <h2>Gastos por Categoria</h2>
                 <canvas id="category-chart"></canvas>
+            </section>
+
+            <section class="chart-section">
+                <h2>Evolução Mensal</h2>
+                <canvas id="monthly-evolution-chart"></canvas>
             </section>
 
         </section>
@@ -92,6 +152,18 @@
                     <input type="text" id="description" placeholder="Descrição" required>
 
                     <input type="number" id="amount" placeholder="Valor" step="0.01" required>
+
+                    <select id="payment-method" required>
+                        <option value="">Forma de pagamento</option>
+                        <option value="pix">Pix</option>
+                        <option value="debito">Débito</option>
+                        <option value="credito">Crédito</option>
+                        <option value="dinheiro">Dinheiro</option>
+                    </select>
+
+<select id="credit-card-select" style="display: none;">
+    <option value="">Selecione o cartão</option>
+</select>
 
                     <div class="installment-box">
                         <label>
@@ -157,6 +229,108 @@
             </section>
 
         </section>
+
+            <section id="cards-section" class="app-section">
+
+    <section class="form-section">
+        <h2>Novo Cartão</h2>
+
+        <form id="card-form">
+            <input
+                type="text"
+                id="card-name"
+                placeholder="Nome do cartão: Ex. Nubank"
+                required
+            >
+
+            <input
+                type="number"
+                id="card-limit"
+                placeholder="Limite do cartão"
+                step="0.01"
+                required
+            >
+
+            <input
+                type="number"
+                id="card-closing-day"
+                placeholder="Dia de fechamento"
+                min="1"
+                max="31"
+                required
+            >
+
+            <input
+                type="number"
+                id="card-due-day"
+                placeholder="Dia de vencimento"
+                min="1"
+                max="31"
+                required
+            >
+
+            <button type="submit">
+                Salvar Cartão
+            </button>
+        </form>
+    </section>
+
+    <section class="transactions">
+        <h2>Meus Cartões</h2>
+
+        <ul id="card-list"></ul>
+
+        <div class="credit-invoice-section">
+            <h2>Gastos no Crédito</h2>
+
+            <select id="invoice-card-filter">
+                <option value="all">Todos os cartões</option>
+            </select>
+
+            <div class="invoice-filters">
+                <label for="invoice-month-filter">
+                    Mês da fatura:
+                </label>
+
+                <input
+                    type="month"
+                    id="invoice-month-filter"
+    >
+
+            <div class="invoice-summary">
+                <p>Total da fatura:</p>
+                <strong id="invoice-total">R$ 0,00</strong>
+            </div>
+            <div class="invoice-stats">
+    <div>
+        <span>Compras abertas</span>
+        <strong id="invoice-open-count">0</strong>
+    </div>
+
+    <div>
+        <span>Total pago</span>
+        <strong id="invoice-paid-total">R$ 0,00</strong>
+    </div>
+
+    <div>
+        <span>Compras pagas</span>
+        <strong id="invoice-paid-count">0</strong>
+    </div>
+</div>
+
+            </div>
+
+            <h3>Fatura Aberta</h3>
+            <ul id="credit-invoice-open-list"></ul>
+
+            <h3>Fatura Paga</h3>
+            <ul id="credit-invoice-paid-list"></ul>
+        </div>
+
+    </section>
+
+</section>
+
 
         <section id="goals-section" class="app-section">
 
@@ -259,6 +433,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script type="module" src="js/app.js?v=3.1"></script>
+<script type="module" src="js/app.js?v=4.4"></script>
 </body>
 </html>

@@ -55,3 +55,36 @@ export function togglePaid(id) {
 
     saveTransactions(transactions);
 }
+
+export function payCreditCardInvoice(cardId, month = "") {
+    transactions = transactions.map(transaction => {
+        const isSameCard =
+            Number(transaction.creditCardId) === Number(cardId);
+
+        const isCreditExpense =
+            transaction.type === "despesa" &&
+            transaction.paymentMethod === "credito";
+
+        const isSameMonth =
+            !month ||
+            (
+                transaction.date &&
+                transaction.date.startsWith(month)
+            );
+
+        if (
+            isCreditExpense &&
+            isSameCard &&
+            isSameMonth
+        ) {
+            return {
+                ...transaction,
+                paid: true
+            };
+        }
+
+        return transaction;
+    });
+
+    saveTransactions(transactions);
+}

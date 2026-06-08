@@ -1,9 +1,12 @@
+
+
 import {
     getTransactions
 } from "./transactions.js";
 
 let financialChart = null;
 let categoryChart = null;
+let monthlyEvolutionChart = null;
 
 export function renderChart() {
     const transactions =
@@ -163,4 +166,104 @@ function getSurfaceColor() {
     return theme === "dark"
         ? "#1e293b"
         : "#ffffff";
+}
+export function renderMonthlyEvolutionChart() {
+    const canvas =
+        document.getElementById(
+            "monthly-evolution-chart"
+        );
+
+    if (!canvas) {
+        return;
+    }
+
+    const transactions =
+        getTransactions();
+
+    const monthlyData = {};
+
+    transactions.forEach(transaction => {
+        if (!transaction.date) {
+            return;
+        }
+
+        const month =
+            transaction.date.slice(0, 7);
+
+        if (!monthlyData[month]) {
+            monthlyData[month] = {
+                income: 0,
+                expense: 0
+            };
+        }
+
+        if (transaction.type === "receita") {
+            monthlyData[month].income +=
+                transaction.amount;
+        }
+
+        if (transaction.type === "despesa") {
+            monthlyData[month].expense +=
+                transaction.amount;
+        }
+    });
+
+    const labels =
+        Object.keys(monthlyData)
+            .sort();
+
+    const incomeData =
+        labels.map(month =>
+            monthlyData[month].income
+        );
+
+    const expenseData =
+        labels.map(month =>
+            monthlyData[month].expense
+        );
+
+    if (monthlyEvolutionChart) {
+        monthlyEvolutionChart.destroy();
+    }
+
+    monthlyEvolutionChart =
+        new Chart(
+            canvas,
+            {
+                type: "line",
+
+                data: {
+                    labels,
+
+                    datasets: [
+                        {
+                            label: "Receitas",
+                            data: incomeData,
+                            tension: 0.35
+                        },
+                        {
+                            label: "Despesas",
+                            data: expenseData,
+                            tension: 0.35
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            }
+        );
 }
